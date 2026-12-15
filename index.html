@@ -1,0 +1,76 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>i xin — Book of Trust</title>
+<style>
+  body { font-family: sans-serif; max-width: 640px; margin: 40px auto; padding: 0 20px; line-height: 1.5; }
+  .row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; }
+  select { font-size: 16px; }
+  button { font-size: 18px; padding: 10px 20px; margin-top: 20px; }
+  pre { background: #f6f6f6; padding: 16px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>i xin — Book of Trust</h1>
+<p>A casting is a program. Pick each Circle.</p>
+
+<div id="inputs"></div>
+<button onclick="cast()">Cast</button>
+<pre id="out"></pre>
+
+<script>
+const circles = ["Self","Nuclear Family","Clan","Extended Family","Ally","Stranger"];
+const inputs = document.getElementById("inputs");
+
+circles.forEach((c,i)=>{
+  const div = document.createElement("div");
+  div.className = "row";
+  div.innerHTML = `<span>${c}</span>
+    <span>
+      <select id="pol-${i}"><option value="yang">yang</option><option value="yin">yin</option></select>
+      <select id="age-${i}"><option value="young">young</option><option value="old">old</option></select>
+    </span>`;
+  inputs.appendChild(div);
+});
+
+function lineStr(pol){
+  return pol === "yang" ? "━━━━━━━" : "━━━ ━━━";
+}
+
+function cast(){
+  let lines = [];
+  for(let i=0;i<6;i++){
+    lines.push({
+      circle: circles[i],
+      pol: document.getElementById(`pol-${i}`).value,
+      age: document.getElementById(`age-${i}`).value
+    });
+  }
+  // display top to bottom, like a hexagram is read
+  let first = "";
+  let second = "";
+  let changing = [];
+  for(let i=5;i>=0;i--){
+    let l = lines[i];
+    first += lineStr(l.pol) + "  " + l.circle + " — " + l.pol + ", " + l.age + "\n";
+    let pol2 = l.pol;
+    if(l.age === "old"){
+      pol2 = l.pol === "yang" ? "yin" : "yang";
+      changing.push(l.circle);
+    }
+    second += lineStr(pol2) + "  " + l.circle + " — " + pol2 + "\n";
+  }
+  let out = "FIRST HEXAGRAM — where it is:\n" + first + "\n";
+  if(changing.length === 0){
+    out += "No changing lines.\nNo one without understanding.\nIt does not flip.\n";
+  } else {
+    out += "CHANGING: " + changing.join(", ") + "\n";
+    out += "A changing line is a person without understanding.\n\n";
+    out += "SECOND HEXAGRAM — where it goes, if the blind ones see:\n" + second;
+  }
+  document.getElementById("out").textContent = out;
+}
+</script>
+</body>
+</html>
