@@ -1,83 +1,243 @@
+html
 <!doctype html>
 <html>
 <head>
 <meta charset="utf-8">
 <title>i xin — Book of Trust</title>
 <style>
-  body { font-family: sans-serif; max-width: 640px; margin: 40px auto; padding: 0 20px; line-height: 1.5; }
+  :root { color-scheme: light; }
+  html, body { background: #ffffff; color: #111111; }
+  body { font-family: sans-serif; max-width: 680px; margin: 40px auto; padding: 0 20px; line-height: 1.5; }
   .row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; }
-  select { font-size: 16px; }
-  button { font-size: 18px; padding: 10px 20px; margin-top: 20px; }
-  pre { background: #f6f6f6; padding: 16px; white-space: pre-wrap; }
+  select { font-size: 16px; background: #ffffff; color: #111111; }
+  button { font-size: 18px; padding: 10px 20px; margin-top: 20px; background: #ffffff; color: #111111; border: 1px solid #111; }
+  pre { background: #f6f6f6; color: #111111; padding: 16px; white-space: pre-wrap; }
+  .note { color: #555; font-size: 14px; }
 </style>
-<script src="hexagrams.js"></script>
 </head>
 <body>
 <h1>i xin — Book of Trust</h1>
-<p>A casting is a program. Pick each Circle.</p>
+<p>Running as Mentat. A casting is a program. The runtime is Trust.</p>
+<p class="note">Young = ready, fires now. Old = changing, blocked, waiting for input.<br>A changing line is a person without understanding.</p>
 
 <div id="inputs"></div>
-<button onclick="cast()">Cast</button>
-<pre id="out"></pre>
+<button onclick="runAsMentat()">Cast</button>
+<pre id="out">Pick each Circle, then Cast.</pre>
 
 <script>
-const circles = ["Self","Nuclear Family","Clan","Extended Family","Ally","Stranger"];
-const inputs = document.getElementById("inputs");
+// --------------------------------------------------
+// MENTAT RUNTIME, IN THE BROWSER
+// --------------------------------------------------
 
-circles.forEach((c,i)=>{
-  const div = document.createElement("div");
-  div.className = "row";
-  div.innerHTML = `<span>${c}</span>
-    <span>
-      <select id="pol-${i}"><option value="yang">yang</option><option value="yin">yin</option></select>
-      <select id="age-${i}"><option value="young">young</option><option value="old">old</option></select>
-    </span>`;
-  inputs.appendChild(div);
-});
-
-function lineStr(pol){
-  return pol === "yang" ? "━━━━━━━" : "━━━ ━━━";
+// Base for all mentat objects
+class MentatObject {
+  constructor(name) { this.name = name; }
 }
 
-function cast(){
-function cast(){
-  let lines = [];
-  let ages = [];
-  for(let i=0;i<6;i++){
-    const pol = document.getElementById(`pol-${i}`).value;
+// mentat class Circle
+class Circle extends MentatObject {
+  constructor(circleName, polarity, age, interests = null, agreement = null) {
+    super("Circle");
+    this.circleName = circleName;
+    this.polarity = polarity; // 0 = yin, 1 = yang
+    this.age = age; // "young" or "old"
+    this.interests = interests; // Clan only
+    this.agreement = agreement; // Ally only
+  }
+  // The method Mentat schedules
+  understand() {
+    if (this.age === "young") return this.polarity;
+    // old: blocked, then flips once input arrives
+    return 1 - this.polarity;
+  }
+  describe() {
+    const pol = this.polarity === 1 ? "yang" : "yin";
+    return `${this.circleName} — ${pol}, ${this.age}`;
+  }
+  // Clan: same object, different Clan by issue
+  respondsTo(issue) {
+    if (!this.interests) return false;
+    return this.interests.includes(issue);
+  }
+}
+
+// persistent mentat class Ally
+// Lives beyond one casting, because an agreement does.
+class Ally extends Circle {
+  constructor(polarity, age, agreement) {
+    super("Ally", polarity, age, null, agreement);
+    this.persistent = true;
+  }
+}
+
+// mentat class Hexagram
+class Hexagram {
+  constructor(number, name, pinyin, lower, upper) {
+    this.number = number; this.name = name; this.pinyin = pinyin;
+    this.lower = lower; this.upper = upper;
+    this.symbol = String.fromCodePoint(0x4DC0 + number - 1);
+  }
+  describe() {
+    return `${this.number} ${this.symbol} ${this.name} (${this.pinyin})\n${this.lower} below, ${this.upper} above`;
+  }
+}
+
+// mentat class Cheatsheet
+class Cheatsheet {
+  constructor() {
+    // [number, name, pinyin, upper, lower]
+    const WEN = [
+      [1,"The Creative","Qian","Heaven","Heaven"],
+      [2,"The Receptive","Kun","Earth","Earth"],
+      [3,"Difficulty at the Beginning","Zhun","Water","Thunder"],
+      [4,"Youthful Folly","Meng","Mountain","Water"],
+      [5,"Waiting","Xu","Heaven","Water"],
+      [6,"Conflict","Song","Water","Heaven"],
+      [7,"The Army","Shi","Earth","Water"],
+      [8,"Holding Together","Bi","Water","Earth"],
+      [9,"Small Taming","Xiao Chu","Wind","Heaven"],
+      [10,"Treading","Lu","Heaven","Lake"],
+      [11,"Peace","Tai","Earth","Heaven"],
+      [12,"Standstill","Pi","Heaven","Earth"],
+      [13,"Fellowship","Tong Ren","Heaven","Fire"],
+      [14,"Great Possession","Da You","Fire","Heaven"],
+      [15,"Modesty","Qian","Earth","Mountain"],
+      [16,"Enthusiasm","Yu","Thunder","Earth"],
+      [17,"Following","Sui","Lake","Thunder"],
+      [18,"Work on the Decayed","Gu","Mountain","Wind"],
+      [19,"Approach","Lin","Earth","Lake"],
+      [20,"Contemplation","Guan","Wind","Earth"],
+      [21,"Biting Through","Shi Ke","Fire","Thunder"],
+      [22,"Grace","Bi","Mountain","Fire"],
+      [23,"Splitting Apart","Bo","Mountain","Earth"],
+      [24,"Return","Fu","Earth","Thunder"],
+      [25,"Innocence","Wu Wang","Heaven","Thunder"],
+      [26,"Great Taming","Da Chu","Mountain","Heaven"],
+      [27,"Mouth Corners / Nourishment","Yi","Mountain","Thunder"],
+      [28,"Great Preponderance","Da Guo","Lake","Wind"],
+      [29,"The Abysmal / Water","Kan","Water","Water"],
+      [30,"The Clinging / Fire","Li","Fire","Fire"],
+      [31,"Influence","Xian","Lake","Mountain"],
+      [32,"Duration","Heng","Thunder","Wind"],
+      [33,"Retreat","Dun","Heaven","Mountain"],
+      [34,"Great Power","Da Zhuang","Thunder","Heaven"],
+      [35,"Progress","Jin","Fire","Earth"],
+      [36,"Darkening of the Light","Ming Yi","Earth","Fire"],
+      [37,"The Family","Jia Ren","Wind","Fire"],
+      [38,"Opposition","Kui","Fire","Lake"],
+      [39,"Obstruction","Jian","Water","Mountain"],
+      [40,"Deliverance / Release","Jie","Thunder","Water"],
+      [41,"Decrease","Sun","Mountain","Lake"],
+      [42,"Increase","Yi","Wind","Thunder"],
+      [43,"Breakthrough","Guai","Lake","Heaven"],
+      [44,"Meeting / Encounter","Gou","Heaven","Wind"],
+      [45,"Gathering Together","Cui","Lake","Earth"],
+      [46,"Pushing Upward","Sheng","Earth","Wind"],
+      [47,"Oppression / Exhaustion","Kun","Lake","Water"],
+      [48,"The Well","Jing","Water","Wind"],
+      [49,"Revolution / Molting","Ge","Fire","Lake"],
+      [50,"The Cauldron","Ding","Fire","Wind"],
+      [51,"The Arousing / Thunder","Zhen","Thunder","Thunder"],
+      [52,"Keeping Still / Mountain","Gen","Mountain","Mountain"],
+      [53,"Gradual Progress","Jian","Wind","Mountain"],
+      [54,"The Marrying Maiden","Gui Mei","Thunder","Lake"],
+      [55,"Abundance","Feng","Thunder","Fire"],
+      [56,"The Wanderer","Lu","Fire","Mountain"],
+      [57,"The Gentle / Wind","Xun","Wind","Wind"],
+      [58,"The Joyous / Lake","Dui","Lake","Lake"],
+      [59,"Dispersion","Huan","Wind","Water"],
+      [60,"Limitation","Jie","Water","Lake"],
+      [61,"Inner Truth","Zhong Fu","Wind","Lake"],
+      [62,"Small Excess","Xiao Guo","Thunder","Mountain"],
+      [63,"After Completion","Ji Ji","Water","Fire"],
+      [64,"Before Completion","Wei Ji","Fire","Water"],
+    ];
+    const TRI = {
+      Heaven:[1,1,1], Earth:[0,0,0], Thunder:[1,0,0], Wind:[0,1,1],
+      Water:[0,1,0], Fire:[1,0,1], Mountain:[0,0,1], Lake:[1,1,0]
+    };
+    this.byKey = {};
+    for (const [n,name,py,up,low] of WEN) {
+      const bits = [...TRI[low], ...TRI[up]];
+      this.byKey[bits.join("")] = new Hexagram(n,name,py,low,up);
+    }
+  }
+  lookup(l1,l2,l3,l4,l5,l6) {
+    return this.byKey[[l1,l2,l3,l4,l5,l6].join("")];
+  }
+}
+
+// mentat class Casting
+// The runtime builds the graph, schedules the Circles
+class Casting {
+  constructor(circles) {
+    this.circles = circles; // bottom to top: Self, Nuclear, Clan, Extended, Ally, Stranger
+    this.sheet = new Cheatsheet();
+  }
+  run() {
+    // FIRST — where it is
+    const firstBits = this.circles.map(c => c.polarity);
+    const first = this.sheet.lookup(...firstBits);
+
+    // MENTAT SCHEDULING:
+    // Young fire now. Old block, wait for input, then flip.
+    const secondBits = this.circles.map(c => c.understand());
+    const second = this.sheet.lookup(...secondBits);
+
+    let out = "";
+    out += `FIRST — ${first.describe()}\n\n`;
+    // show top to bottom, like a hexagram is read
+    for (let i=5;i>=0;i--) {
+      const c = this.circles[i];
+      const line = c.polarity === 1 ? "━━━━━━━" : "━━━ ━━━";
+      out += `${line}  ${c.describe()}\n`;
+    }
+    const changing = this.circles.filter(c => c.age === "old");
+    if (changing.length === 0) {
+      out += `\nNo changing lines.\nNo one without understanding.\nIt does not flip.\n`;
+    } else {
+      out += `\nCHANGING: ${changing.map(c=>c.circleName).join(", ")}\n`;
+      out += `A changing line is a person without understanding.\n\n`;
+      out += `SECOND — ${second.describe()}\n`;
+      out += `Where it goes, if the blind ones see.\n`;
+    }
+    return out;
+  }
+}
+
+// --------------------------------------------------
+// UI — build the six Circles
+// --------------------------------------------------
+const CIRCLE_NAMES = ["Self","Nuclear Family","Clan","Extended Family","Ally","Stranger"];
+const inputsEl = document.getElementById("inputs");
+CIRCLE_NAMES.forEach((c,i)=>{
+  const div = document.createElement("div");
+  div.className = "row";
+  div.innerHTML = `<span>${c}</span><span>
+    <select id="pol-${i}"><option value="yang">yang</option><option value="yin">yin</option></select>
+    <select id="age-${i}"><option value="young">young</option><option value="old">old</option></select>
+  </span>`;
+  inputsEl.appendChild(div);
+});
+
+function runAsMentat() {
+  const circles = [];
+  for (let i=0;i<6;i++) {
+    const pol = document.getElementById(`pol-${i}`).value === "yang" ? 1 : 0;
     const age = document.getElementById(`age-${i}`).value;
-    lines.push(pol === "yang" ? 1 : 0);
-    ages.push(age);
+    const name = CIRCLE_NAMES[i];
+    if (name === "Ally") {
+      circles.push(new Ally(pol, age, "agreement, codified or not"));
+    } else if (name === "Clan") {
+      // Clan with interests — MacGregor example: Healer, King, Blacksmith, Cleric
+      circles.push(new Circle(name, pol, age, ["Healer","King","Blacksmith","Cleric"]));
+    } else {
+      circles.push(new Circle(name, pol, age));
+    }
   }
-
-  const first = lookupHexagram(lines);
-  const flipped = flipOldLines(lines, ages);
-  const second = lookupHexagram(flipped);
-
-  const circles = ["Self","Nuclear Family","Clan","Extended Family","Ally","Stranger"];
-
-  let out = "";
-  out += `FIRST — ${first.number} ${first.symbol} ${first.name} (${first.pinyin})\n`;
-  out += `${first.lower} below, ${first.upper} above\n\n`;
-
-  for(let i=5;i>=0;i--){
-    const lineStr = lines[i] === 1 ? "━━━━━━━" : "━━━ ━━━";
-    out += lineStr + "  " + circles[i] + " — " + (lines[i] ? "yang" : "yin") + ", " + ages[i] + "\n";
-  }
-
-  const changing = circles.filter((c,i)=> ages[i]==="old");
-  if(changing.length === 0){
-    out += "\nNo changing lines.\nNo one without understanding.\nIt does not flip.\n";
-  } else {
-    out += "\nCHANGING: " + changing.join(", ") + "\n";
-    out += "A changing line is a person without understanding.\n\n";
-    out += `SECOND — ${second.number} ${second.symbol} ${second.name} (${second.pinyin})\n`;
-    out += `${second.lower} below, ${second.upper} above\n`;
-    out += "Where it goes, if the blind ones see.\n";
-  }
-  document.getElementById("out").textContent = out;
+  const casting = new Casting(circles);
+  document.getElementById("out").textContent = casting.run();
 }
 </script>
 </body>
 </html>
-
