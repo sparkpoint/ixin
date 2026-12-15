@@ -1,4 +1,3 @@
-html
 <!doctype html>
 <html>
 <head>
@@ -10,26 +9,30 @@ html
   body { font-family: sans-serif; max-width: 680px; margin: 40px auto; padding: 0 20px; line-height: 1.5; }
   .row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; }
   select { font-size: 16px; background: #ffffff; color: #111111; }
-  button { font-size: 18px; padding: 10px 20px; margin-top: 20px; background: #ffffff; color: #111111; border: 1px solid #111; }
+  input { background: #ffffff; color: #111111; }
+  button { font-size: 18px; padding: 10px 20px; margin-top: 20px; margin-right: 8px; background: #ffffff; color: #111111; border: 1px solid #111; cursor: pointer; }
   pre { background: #f6f6f6; color: #111111; padding: 16px; white-space: pre-wrap; }
   .note { color: #555; font-size: 14px; }
 </style>
 </head>
 <body>
-<h1>I Xin — Book of Trust</h1>
-<p>Running as Mentat. A casting is a program. The runtime is Trust.</p>
+<h1>i xin — Book of Trust</h1>
+<p>Running as Mentat. A casting is a function. The runtime is Trust.</p>
 <p class="note">Young = ready, fires now. Old = changing, blocked, waiting for input.<br>A changing line is a person without understanding.</p>
+
+<label for="question">Question:</label><br>
+<input id="question" type="text" placeholder="What should I do about...?" style="width: 100%; font-size: 16px; padding: 8px; margin: 8px 0 16px 0;">
 
 <div id="inputs"></div>
 <button onclick="runAsMentat()">Cast</button>
-<pre id="out">Pick each Circle, then Cast.</pre>
+<button onclick="castRandomly()">Cast Randomly</button>
+<pre id="out">Pick each Circle, then Cast. Or type a question and click Cast Randomly.</pre>
 
 <script>
 // --------------------------------------------------
 // MENTAT RUNTIME, IN THE BROWSER
 // --------------------------------------------------
 
-// Base for all mentat objects
 class MentatObject {
   constructor(name) { this.name = name; }
 }
@@ -41,20 +44,17 @@ class Circle extends MentatObject {
     this.circleName = circleName;
     this.polarity = polarity; // 0 = yin, 1 = yang
     this.age = age; // "young" or "old"
-    this.interests = interests; // Clan only
-    this.agreement = agreement; // Ally only
+    this.interests = interests;
+    this.agreement = agreement;
   }
-  // The method Mentat schedules
   understand() {
     if (this.age === "young") return this.polarity;
-    // old: blocked, then flips once input arrives
-    return 1 - this.polarity;
+    return 1 - this.polarity; // old: blocked, then flips
   }
   describe() {
     const pol = this.polarity === 1 ? "yang" : "yin";
     return `${this.circleName} — ${pol}, ${this.age}`;
   }
-  // Clan: same object, different Clan by issue
   respondsTo(issue) {
     if (!this.interests) return false;
     return this.interests.includes(issue);
@@ -62,11 +62,33 @@ class Circle extends MentatObject {
 }
 
 // persistent mentat class Ally
-// Lives beyond one casting, because an agreement does.
 class Ally extends Circle {
   constructor(polarity, age, agreement) {
     super("Ally", polarity, age, null, agreement);
     this.persistent = true;
+  }
+}
+
+// persistent mentat class Question
+class Question extends MentatObject {
+  constructor(text) {
+    super("Question");
+    this.text = text || "";
+    this.persistent = true;
+  }
+  save() {
+    try { localStorage.setItem("ixin-question", this.text); } catch(e) {}
+  }
+  static load() {
+    try { return localStorage.getItem("ixin-question") || ""; } catch(e) { return ""; }
+  }
+}
+
+// mentat class Coin — heads=3, tails=2
+class Coin extends MentatObject {
+  constructor() { super("Coin"); }
+  throwCoin() {
+    return Math.random() < 0.5 ? 2 : 3;
   }
 }
 
@@ -82,10 +104,9 @@ class Hexagram {
   }
 }
 
-// mentat class Cheatsheet
+// mentat class Cheatsheet — King Wen order, 1-64
 class Cheatsheet {
   constructor() {
-    // [number, name, pinyin, upper, lower]
     const WEN = [
       [1,"The Creative","Qian","Heaven","Heaven"],
       [2,"The Receptive","Kun","Earth","Earth"],
@@ -168,25 +189,24 @@ class Cheatsheet {
 }
 
 // mentat class Casting
-// The runtime builds the graph, schedules the Circles
 class Casting {
-  constructor(circles) {
-    this.circles = circles; // bottom to top: Self, Nuclear, Clan, Extended, Ally, Stranger
+  constructor(circles, question) {
+    this.circles = circles;
+    this.question = question;
     this.sheet = new Cheatsheet();
   }
   run() {
-    // FIRST — where it is
+    let out = "";
+    if (this.question && this.question.text) {
+      out += `QUESTION — ${this.question.text}\n\n`;
+      this.question.save();
+    }
     const firstBits = this.circles.map(c => c.polarity);
     const first = this.sheet.lookup(...firstBits);
-
-    // MENTAT SCHEDULING:
-    // Young fire now. Old block, wait for input, then flip.
     const secondBits = this.circles.map(c => c.understand());
     const second = this.sheet.lookup(...secondBits);
 
-    let out = "";
     out += `FIRST — ${first.describe()}\n\n`;
-    // show top to bottom, like a hexagram is read
     for (let i=5;i>=0;i--) {
       const c = this.circles[i];
       const line = c.polarity === 1 ? "━━━━━━━" : "━━━ ━━━";
@@ -205,8 +225,46 @@ class Casting {
   }
 }
 
+// mentat class RandomCaster
+class RandomCaster extends MentatObject {
+  constructor() {
+    super("RandomCaster");
+    this.coin1 = new Coin();
+    this.coin2 = new Coin();
+    this.coin3 = new Coin();
+  }
+  throwOne(circleName) {
+    const total = this.coin1.throwCoin() + this.coin2.throwCoin() + this.coin3.throwCoin();
+    if (total === 6) return new Circle(circleName, 0, "old");
+    if (total === 7) return new Circle(circleName, 1, "young");
+    if (total === 8) return new Circle(circleName, 0, "young");
+    return new Circle(circleName, 1, "old");
+  }
+  castRandom(issue) {
+    const selfT = this.throwOne("Self");
+    const nuclearT = this.throwOne("Nuclear Family");
+    const clanT = this.throwOne("Clan");
+    const extendedT = this.throwOne("Extended Family");
+    const allyT = this.throwOne("Ally");
+    const strangerT = this.throwOne("Stranger");
+    const circles = [
+      selfT,
+      nuclearT,
+      new Circle("Clan", clanT.polarity, clanT.age, ["Healer","King","Blacksmith","Cleric"]),
+      extendedT,
+      new Ally(allyT.polarity, allyT.age, "agreement, codified or not"),
+      strangerT
+    ];
+    circles.forEach((c,i)=>{
+      document.getElementById(`pol-${i}`).value = c.polarity === 1 ? "yang" : "yin";
+      document.getElementById(`age-${i}`).value = c.age;
+    });
+    return new Casting(circles, new Question(issue));
+  }
+}
+
 // --------------------------------------------------
-// UI — build the six Circles
+// UI
 // --------------------------------------------------
 const CIRCLE_NAMES = ["Self","Nuclear Family","Clan","Extended Family","Ally","Stranger"];
 const inputsEl = document.getElementById("inputs");
@@ -229,15 +287,25 @@ function runAsMentat() {
     if (name === "Ally") {
       circles.push(new Ally(pol, age, "agreement, codified or not"));
     } else if (name === "Clan") {
-      // Clan with interests — MacGregor example: Healer, King, Blacksmith, Cleric
       circles.push(new Circle(name, pol, age, ["Healer","King","Blacksmith","Cleric"]));
     } else {
       circles.push(new Circle(name, pol, age));
     }
   }
-  const casting = new Casting(circles);
+  const q = new Question(document.getElementById("question").value);
+  const casting = new Casting(circles, q);
   document.getElementById("out").textContent = casting.run();
 }
+
+function castRandomly() {
+  const caster = new RandomCaster();
+  const qText = document.getElementById("question").value || "Random casting";
+  const casting = caster.castRandom(qText);
+  document.getElementById("out").textContent = casting.run();
+}
+
+// Load saved question, because Question is persistent
+document.getElementById("question").value = Question.load();
 </script>
 </body>
 </html>
