@@ -1,3 +1,4 @@
+html
 <!doctype html>
 <html>
 <head>
@@ -42,14 +43,14 @@ class Circle extends MentatObject {
   constructor(circleName, polarity, age, interests = null, agreement = null) {
     super("Circle");
     this.circleName = circleName;
-    this.polarity = polarity; // 0 = yin, 1 = yang
-    this.age = age; // "young" or "old"
+    this.polarity = polarity;
+    this.age = age;
     this.interests = interests;
     this.agreement = agreement;
   }
   understand() {
     if (this.age === "young") return this.polarity;
-    return 1 - this.polarity; // old: blocked, then flips
+    return 1 - this.polarity;
   }
   describe() {
     const pol = this.polarity === 1 ? "yang" : "yin";
@@ -84,103 +85,101 @@ class Question extends MentatObject {
   }
 }
 
-// mentat class Coin — heads=3, tails=2
+// mentat class Coin
 class Coin extends MentatObject {
   constructor() { super("Coin"); }
-  throwCoin() {
-    return Math.random() < 0.5 ? 2 : 3;
-  }
+  throwCoin() { return Math.random() < 0.5 ? 2 : 3; }
 }
 
 // mentat class Hexagram
 class Hexagram {
-  constructor(number, name, pinyin, lower, upper) {
+  constructor(number, name, pinyin, lower, upper, advice) {
     this.number = number; this.name = name; this.pinyin = pinyin;
-    this.lower = lower; this.upper = upper;
+    this.lower = lower; this.upper = upper; this.advice = advice;
     this.symbol = String.fromCodePoint(0x4DC0 + number - 1);
   }
   describe() {
-    return `${this.number} ${this.symbol} ${this.name} (${this.pinyin})\n${this.lower} below, ${this.upper} above`;
+    return `${this.number} ${this.symbol} ${this.name} (${this.pinyin})\n${this.lower} below, ${this.upper} above\nAdvice: ${this.advice}`;
   }
 }
 
-// mentat class Cheatsheet — King Wen order, 1-64
+// mentat class Cheatsheet — King Wen order, 1-64, with Confucius-style advice
 class Cheatsheet {
   constructor() {
     const WEN = [
-      [1,"The Creative","Qian","Heaven","Heaven"],
-      [2,"The Receptive","Kun","Earth","Earth"],
-      [3,"Difficulty at the Beginning","Zhun","Water","Thunder"],
-      [4,"Youthful Folly","Meng","Mountain","Water"],
-      [5,"Waiting","Xu","Heaven","Water"],
-      [6,"Conflict","Song","Water","Heaven"],
-      [7,"The Army","Shi","Earth","Water"],
-      [8,"Holding Together","Bi","Water","Earth"],
-      [9,"Small Taming","Xiao Chu","Wind","Heaven"],
-      [10,"Treading","Lu","Heaven","Lake"],
-      [11,"Peace","Tai","Earth","Heaven"],
-      [12,"Standstill","Pi","Heaven","Earth"],
-      [13,"Fellowship","Tong Ren","Heaven","Fire"],
-      [14,"Great Possession","Da You","Fire","Heaven"],
-      [15,"Modesty","Qian","Earth","Mountain"],
-      [16,"Enthusiasm","Yu","Thunder","Earth"],
-      [17,"Following","Sui","Lake","Thunder"],
-      [18,"Work on the Decayed","Gu","Mountain","Wind"],
-      [19,"Approach","Lin","Earth","Lake"],
-      [20,"Contemplation","Guan","Wind","Earth"],
-      [21,"Biting Through","Shi Ke","Fire","Thunder"],
-      [22,"Grace","Bi","Mountain","Fire"],
-      [23,"Splitting Apart","Bo","Mountain","Earth"],
-      [24,"Return","Fu","Earth","Thunder"],
-      [25,"Innocence","Wu Wang","Heaven","Thunder"],
-      [26,"Great Taming","Da Chu","Mountain","Heaven"],
-      [27,"Mouth Corners / Nourishment","Yi","Mountain","Thunder"],
-      [28,"Great Preponderance","Da Guo","Lake","Wind"],
-      [29,"The Abysmal / Water","Kan","Water","Water"],
-      [30,"The Clinging / Fire","Li","Fire","Fire"],
-      [31,"Influence","Xian","Lake","Mountain"],
-      [32,"Duration","Heng","Thunder","Wind"],
-      [33,"Retreat","Dun","Heaven","Mountain"],
-      [34,"Great Power","Da Zhuang","Thunder","Heaven"],
-      [35,"Progress","Jin","Fire","Earth"],
-      [36,"Darkening of the Light","Ming Yi","Earth","Fire"],
-      [37,"The Family","Jia Ren","Wind","Fire"],
-      [38,"Opposition","Kui","Fire","Lake"],
-      [39,"Obstruction","Jian","Water","Mountain"],
-      [40,"Deliverance / Release","Jie","Thunder","Water"],
-      [41,"Decrease","Sun","Mountain","Lake"],
-      [42,"Increase","Yi","Wind","Thunder"],
-      [43,"Breakthrough","Guai","Lake","Heaven"],
-      [44,"Meeting / Encounter","Gou","Heaven","Wind"],
-      [45,"Gathering Together","Cui","Lake","Earth"],
-      [46,"Pushing Upward","Sheng","Earth","Wind"],
-      [47,"Oppression / Exhaustion","Kun","Lake","Water"],
-      [48,"The Well","Jing","Water","Wind"],
-      [49,"Revolution / Molting","Ge","Fire","Lake"],
-      [50,"The Cauldron","Ding","Fire","Wind"],
-      [51,"The Arousing / Thunder","Zhen","Thunder","Thunder"],
-      [52,"Keeping Still / Mountain","Gen","Mountain","Mountain"],
-      [53,"Gradual Progress","Jian","Wind","Mountain"],
-      [54,"The Marrying Maiden","Gui Mei","Thunder","Lake"],
-      [55,"Abundance","Feng","Thunder","Fire"],
-      [56,"The Wanderer","Lu","Fire","Mountain"],
-      [57,"The Gentle / Wind","Xun","Wind","Wind"],
-      [58,"The Joyous / Lake","Dui","Lake","Lake"],
-      [59,"Dispersion","Huan","Wind","Water"],
-      [60,"Limitation","Jie","Water","Lake"],
-      [61,"Inner Truth","Zhong Fu","Wind","Lake"],
-      [62,"Small Excess","Xiao Guo","Thunder","Mountain"],
-      [63,"After Completion","Ji Ji","Water","Fire"],
-      [64,"Before Completion","Wei Ji","Fire","Water"],
+      [1,"The Creative","Qian","Heaven","Heaven","The superior man leads by his own virtue, and does not wait to be led."],
+      [2,"The Receptive","Kun","Earth","Earth","The superior man listens first, and by listening, finds his strength."],
+      [3,"Difficulty at the Beginning","Zhun","Water","Thunder","When all is tangled, do not force the knot, but find the first loose thread."],
+      [4,"Youthful Folly","Meng","Mountain","Water","To ask an honest question is wiser than to pretend you already know."],
+      [5,"Waiting","Xu","Heaven","Water","The wise man waits with food ready, and does not call the rain before its time."],
+      [6,"Conflict","Song","Water","Heaven","When you are right, be still, for a small quarrel can ruin a great trust."],
+      [7,"The Army","Shi","Earth","Water","A leader who loves his people need not raise his voice to be obeyed."],
+      [8,"Holding Together","Bi","Water","Earth","Hold together with those you trust, and let the rest find their own way."],
+      [9,"Small Taming","Xiao Chu","Wind","Heaven","Small restraints, kept daily, tame what great force cannot."],
+      [10,"Treading","Lu","Heaven","Lake","Walk as if on the tail of a tiger, and you will not be bitten."],
+      [11,"Peace","Tai","Earth","Heaven","When high and low meet in trust, peace comes without command."],
+      [12,"Standstill","Pi","Heaven","Earth","When high and low will not meet, the wise man withdraws and keeps his virtue."],
+      [13,"Fellowship","Tong Ren","Heaven","Fire","Fellowship begins when you treat a stranger as if he were already kin."],
+      [14,"Great Possession","Da You","Fire","Heaven","Great wealth is kept not by holding tight, but by giving rightly."],
+      [15,"Modesty","Qian","Earth","Mountain","The mountain bows low, and so the earth honors it."],
+      [16,"Enthusiasm","Yu","Thunder","Earth","True enthusiasm moves others because it first moves yourself."],
+      [17,"Following","Sui","Lake","Thunder","To follow well is to know when to step forward and when to step back."],
+      [18,"Work on the Decayed","Gu","Mountain","Wind","Do not blame your fathers, but repair what they left undone."],
+      [19,"Approach","Lin","Earth","Lake","Approach with kindness, and even the distant will draw near."],
+      [20,"Contemplation","Guan","Wind","Earth","Look long at the people, and you will see what your words cannot teach."],
+      [21,"Biting Through","Shi Ke","Fire","Thunder","When truth is blocked, bite through, but do not bite in anger."],
+      [22,"Grace","Bi","Mountain","Fire","Grace is not paint on the wall, but light from within."],
+      [23,"Splitting Apart","Bo","Mountain","Earth","When the roof splits, do not cling to the roof, but save the people beneath."],
+      [24,"Return","Fu","Earth","Thunder","To return to the Way after wandering is greater than never to have left it."],
+      [25,"Innocence","Wu Wang","Heaven","Thunder","Act without scheming, and Heaven will not scheme against you."],
+      [26,"Great Taming","Da Chu","Mountain","Heaven","Great power is tamed not by chains, but by daily practice."],
+      [27,"Mouth Corners / Nourishment","Yi","Mountain","Thunder","Watch what you feed your mouth and your mind, for both become you."],
+      [28,"Great Preponderance","Da Guo","Lake","Wind","When the beam bends, do not add weight, but find a new beam."],
+      [29,"The Abysmal / Water","Kan","Water","Water","Fall into the pit, and learn to swim, for fear will only drown you."],
+      [30,"The Clinging / Fire","Li","Fire","Fire","Cling to what is right as fire clings to wood, and you will not go dark."],
+      [31,"Influence","Xian","Lake","Mountain","Influence is not in the mouth, but in the heart that moves first."],
+      [32,"Duration","Heng","Thunder","Wind","What lasts is not what is forced, but what is renewed each day."],
+      [33,"Retreat","Dun","Heaven","Mountain","To retreat in time is not defeat, but wisdom."],
+      [34,"Great Power","Da Zhuang","Thunder","Heaven","Great power without courtesy becomes a beast, even in a good man."],
+      [35,"Progress","Jin","Fire","Earth","Rise like the sun, slowly, and all will see you without your shouting."],
+      [36,"Darkening of the Light","Ming Yi","Earth","Fire","When light is darkened, hide your light, but do not lose it."],
+      [37,"The Family","Jia Ren","Wind","Fire","If the family is right, the kingdom will right itself."],
+      [38,"Opposition","Kui","Fire","Lake","When two will not agree, find the small thing they both love."],
+      [39,"Obstruction","Jian","Water","Mountain","When the road is blocked, turn back, and find the road that was waiting."],
+      [40,"Deliverance / Release","Jie","Thunder","Water","When the storm breaks, forgive quickly, and do not keep the thunder."],
+      [41,"Decrease","Sun","Mountain","Lake","To decrease your desire is to increase your wealth."],
+      [42,"Increase","Yi","Wind","Thunder","To increase another is to increase yourself, if you give without counting."],
+      [43,"Breakthrough","Guai","Lake","Heaven","Speak the truth openly in the courtyard, and the wrong will leave by itself."],
+      [44,"Meeting / Encounter","Gou","Heaven","Wind","Meet the stranger with care, for a small meeting can change a life."],
+      [45,"Gathering Together","Cui","Lake","Earth","People gather where they are fed, and stay where they are honored."],
+      [46,"Pushing Upward","Sheng","Earth","Wind","Push upward like a tree, a little each day, and the mountain will not stop you."],
+      [47,"Oppression / Exhaustion","Kun","Lake","Water","When you are oppressed, do not curse the well, but dig deeper."],
+      [48,"The Well","Jing","Water","Wind","The well does not move, yet all come to it, because it does not fail."],
+      [49,"Revolution / Molting","Ge","Fire","Lake","Change only when the season is ripe, or the people will not follow."],
+      [50,"The Cauldron","Ding","Fire","Wind","A good vessel is judged not by its shine, but by what it feeds."],
+      [51,"The Arousing / Thunder","Zhen","Thunder","Thunder","When thunder shakes you, be still, and you will not lose your way."],
+      [52,"Keeping Still / Mountain","Gen","Mountain","Mountain","The wise man knows when to keep still, and his stillness moves mountains."],
+      [53,"Gradual Progress","Jian","Wind","Mountain","Go step by step, as the goose flies in order, and you will arrive."],
+      [54,"The Marrying Maiden","Gui Mei","Thunder","Lake","Do not marry in haste, for a wrong union cannot be undone by tears."],
+      [55,"Abundance","Feng","Thunder","Fire","Abundance fades when you cling to it, and grows when you share it."],
+      [56,"The Wanderer","Lu","Fire","Mountain","The wanderer who is humble finds a home in every land."],
+      [57,"The Gentle / Wind","Xun","Wind","Wind","Gentleness, repeated, bends what force cannot break."],
+      [58,"The Joyous / Lake","Dui","Lake","Lake","True joy is not in laughter, but in trust shared with others."],
+      [59,"Dispersion","Huan","Wind","Water","When all scatters, gather the people by a common purpose."],
+      [60,"Limitation","Jie","Water","Lake","Set your own limits, or others will set them for you."],
+      [61,"Inner Truth","Zhong Fu","Wind","Lake","Inner truth needs no oath, for even the birds trust it."],
+      [62,"Small Excess","Xiao Guo","Thunder","Mountain","In small things, be careful, for small excess becomes great error."],
+      [63,"After Completion","Ji Ji","Water","Fire","After completion, be most careful, for success is when men grow careless."],
+      [64,"Before Completion","Wei Ji","Fire","Water","Before completion, do not rush, for the last step is the hardest."],
     ];
     const TRI = {
       Heaven:[1,1,1], Earth:[0,0,0], Thunder:[1,0,0], Wind:[0,1,1],
       Water:[0,1,0], Fire:[1,0,1], Mountain:[0,0,1], Lake:[1,1,0]
     };
     this.byKey = {};
-    for (const [n,name,py,up,low] of WEN) {
+    for (const [n,name,py,up,low,advice] of WEN) {
       const bits = [...TRI[low], ...TRI[up]];
-      this.byKey[bits.join("")] = new Hexagram(n,name,py,low,up);
+      this.byKey[bits.join("")] = new Hexagram(n,name,py,low,up,advice);
     }
   }
   lookup(l1,l2,l3,l4,l5,l6) {
@@ -263,9 +262,7 @@ class RandomCaster extends MentatObject {
   }
 }
 
-// --------------------------------------------------
 // UI
-// --------------------------------------------------
 const CIRCLE_NAMES = ["Self","Nuclear Family","Clan","Extended Family","Ally","Stranger"];
 const inputsEl = document.getElementById("inputs");
 CIRCLE_NAMES.forEach((c,i)=>{
@@ -304,7 +301,6 @@ function castRandomly() {
   document.getElementById("out").textContent = casting.run();
 }
 
-// Load saved question, because Question is persistent
 document.getElementById("question").value = Question.load();
 </script>
 </body>
