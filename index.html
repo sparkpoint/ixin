@@ -10,6 +10,7 @@
   button { font-size: 18px; padding: 10px 20px; margin-top: 20px; }
   pre { background: #f6f6f6; padding: 16px; white-space: pre-wrap; }
 </style>
+<script src="hexagrams.js"></script>
 </head>
 <body>
 <h1>i xin — Book of Trust</h1>
@@ -39,38 +40,44 @@ function lineStr(pol){
 }
 
 function cast(){
+function cast(){
   let lines = [];
+  let ages = [];
   for(let i=0;i<6;i++){
-    lines.push({
-      circle: circles[i],
-      pol: document.getElementById(`pol-${i}`).value,
-      age: document.getElementById(`age-${i}`).value
-    });
+    const pol = document.getElementById(`pol-${i}`).value;
+    const age = document.getElementById(`age-${i}`).value;
+    lines.push(pol === "yang" ? 1 : 0);
+    ages.push(age);
   }
-  // display top to bottom, like a hexagram is read
-  let first = "";
-  let second = "";
-  let changing = [];
+
+  const first = lookupHexagram(lines);
+  const flipped = flipOldLines(lines, ages);
+  const second = lookupHexagram(flipped);
+
+  const circles = ["Self","Nuclear Family","Clan","Extended Family","Ally","Stranger"];
+
+  let out = "";
+  out += `FIRST — ${first.number} ${first.symbol} ${first.name} (${first.pinyin})\n`;
+  out += `${first.lower} below, ${first.upper} above\n\n`;
+
   for(let i=5;i>=0;i--){
-    let l = lines[i];
-    first += lineStr(l.pol) + "  " + l.circle + " — " + l.pol + ", " + l.age + "\n";
-    let pol2 = l.pol;
-    if(l.age === "old"){
-      pol2 = l.pol === "yang" ? "yin" : "yang";
-      changing.push(l.circle);
-    }
-    second += lineStr(pol2) + "  " + l.circle + " — " + pol2 + "\n";
+    const lineStr = lines[i] === 1 ? "━━━━━━━" : "━━━ ━━━";
+    out += lineStr + "  " + circles[i] + " — " + (lines[i] ? "yang" : "yin") + ", " + ages[i] + "\n";
   }
-  let out = "FIRST HEXAGRAM — where it is:\n" + first + "\n";
+
+  const changing = circles.filter((c,i)=> ages[i]==="old");
   if(changing.length === 0){
-    out += "No changing lines.\nNo one without understanding.\nIt does not flip.\n";
+    out += "\nNo changing lines.\nNo one without understanding.\nIt does not flip.\n";
   } else {
-    out += "CHANGING: " + changing.join(", ") + "\n";
+    out += "\nCHANGING: " + changing.join(", ") + "\n";
     out += "A changing line is a person without understanding.\n\n";
-    out += "SECOND HEXAGRAM — where it goes, if the blind ones see:\n" + second;
+    out += `SECOND — ${second.number} ${second.symbol} ${second.name} (${second.pinyin})\n`;
+    out += `${second.lower} below, ${second.upper} above\n`;
+    out += "Where it goes, if the blind ones see.\n";
   }
   document.getElementById("out").textContent = out;
 }
 </script>
 </body>
 </html>
+
